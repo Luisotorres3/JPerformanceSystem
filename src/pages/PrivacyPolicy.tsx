@@ -4,18 +4,19 @@ import { CONTACT_INFO } from "@/constants/contact";
 
 const PrivacyPolicy = () => {
   return (
-    <div className="min-h-screen bg-background legal-v2">
+    <div className="min-h-screen bg-background legal-v2 route-page">
       <Navigation />
 
       <section
         id="main-content"
         role="main"
-        className="pt-24 sm:pt-28 md:pt-32 pb-12 sm:pb-16 md:pb-20"
+        className="pt-24 sm:pt-28 md:pt-32 pb-12 sm:pb-16 md:pb-20 route-main"
       >
-        <div className="container mx-auto px-3 sm:px-4 max-w-4xl">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-6 sm:mb-8">
-            Política de Privacidad
-          </h1>
+        <div className="container mx-auto px-3 sm:px-4 max-w-4xl route-container legal-route-container">
+          <header className="route-heading">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold">Política de privacidad</h1>
+            <p>Cómo tratamos y protegemos tus datos personales.</p>
+          </header>
 
           <div className="prose prose-sm sm:prose-base max-w-none space-y-6 text-muted-foreground">
             <section>

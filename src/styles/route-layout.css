@@ -1,0 +1,165 @@
+/* One visual frame for every interior route. The home keeps its editorial hero. */
+.route-page {
+  min-height: 100svh;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+
+.tools-page.route-page {
+  padding-top: 0;
+}
+
+.route-page .route-main,
+.route-main.route-page {
+  padding-top: 108px;
+  padding-bottom: 64px;
+}
+
+.route-page .route-main.section-space,
+.route-page .route-main.inner-page,
+.route-page > .route-main {
+  padding-top: 108px;
+  padding-bottom: 64px;
+}
+
+.contact-v2.route-page > #main-content.route-main,
+.checkout-v2.route-page > #main-content.route-main,
+.legal-v2.route-page > #main-content.route-main {
+  padding-top: 108px;
+  padding-bottom: 64px;
+}
+
+.route-container {
+  width: min(calc(100% - var(--page-gutter) * 2), var(--content-width));
+  max-width: var(--content-width);
+  margin-inline: auto;
+  padding-inline: 0;
+}
+
+.contact-v2.route-page > #main-content > .route-container,
+.checkout-v2.route-page > #main-content > .route-container,
+.legal-v2.route-page > #main-content > .route-container,
+.route-page .plans-compact.route-main > .v2-container {
+  width: min(calc(100% - var(--page-gutter) * 2), var(--content-width));
+  max-width: var(--content-width);
+  padding-inline: 0;
+}
+
+.contact-v2.route-page > #main-content > .route-container {
+  justify-content: flex-start;
+}
+
+.route-heading,
+.route-page .route-heading,
+.route-page .inner-page-title.route-heading,
+.route-page .plans-catalog-header.route-heading,
+.route-page .checkout-title.route-heading,
+.route-page .contact-page-title.route-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  height: 90px;
+  min-height: 90px;
+  margin: 0 0 30px;
+  padding: 0 0 22px;
+  border-bottom: 1px solid #d4dee8;
+  text-align: left;
+}
+
+.route-heading > div {
+  min-width: 0;
+}
+
+.route-heading h1,
+.route-page .route-heading h1,
+.legal-v2 .route-heading h1 {
+  margin: 0 0 8px;
+  font: 400 34px / 1.2 var(--display-font);
+  letter-spacing: 0;
+  color: hsl(var(--foreground));
+  overflow-wrap: anywhere;
+}
+
+.route-heading p,
+.route-page .route-heading p,
+.legal-v2 .route-heading p {
+  max-width: 680px;
+  margin: 0;
+  color: hsl(var(--muted-foreground));
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.route-heading .eyebrow {
+  margin-bottom: 8px;
+}
+
+.legal-route-container {
+  width: min(calc(100% - var(--page-gutter) * 2), var(--content-width));
+  max-width: var(--content-width);
+}
+
+.legal-route-container > .prose {
+  max-width: 80ch;
+}
+
+.route-page .contact-page-title {
+  max-width: none;
+}
+
+.route-page .checkout-title.route-heading .text-button {
+  min-height: 32px;
+  font-size: 13px;
+}
+
+.route-page .tools-workspace {
+  background: transparent;
+}
+
+@media (max-width: 600px) {
+  .route-page .route-main,
+  .route-main.route-page,
+  .route-page .route-main.section-space,
+  .route-page .route-main.inner-page,
+  .route-page > .route-main {
+    padding-top: 88px;
+    padding-bottom: 44px;
+  }
+
+  .contact-v2.route-page > #main-content.route-main,
+  .checkout-v2.route-page > #main-content.route-main,
+  .legal-v2.route-page > #main-content.route-main {
+    padding-top: 88px;
+    padding-bottom: 44px;
+  }
+
+  .route-heading,
+  .route-page .route-heading,
+  .route-page .inner-page-title.route-heading,
+  .route-page .plans-catalog-header.route-heading,
+  .route-page .checkout-title.route-heading,
+  .route-page .contact-page-title.route-heading {
+    align-items: flex-start;
+    justify-content: flex-start;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+    gap: 14px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+  }
+
+  .route-heading h1,
+  .route-page .route-heading h1,
+  .legal-v2 .route-heading h1 {
+    font-size: 28px;
+  }
+
+  .route-heading p,
+  .route-page .route-heading p,
+  .legal-v2 .route-heading p {
+    font-size: 14px;
+  }
+}

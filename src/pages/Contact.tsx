@@ -202,17 +202,17 @@ const Contact = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background contact-v2">
+    <div className="min-h-screen bg-background contact-v2 route-page">
       <Navigation />
 
       <section
         id="main-content"
         role="main"
-        className="pt-24 sm:pt-28 md:pt-32 pb-12 sm:pb-16 md:pb-20 bg-background"
+        className="pt-24 sm:pt-28 md:pt-32 pb-12 sm:pb-16 md:pb-20 bg-background route-main"
       >
-        <div className="container mx-auto px-3 sm:px-4">
+        <div className="container mx-auto px-3 sm:px-4 route-container">
           <motion.div
-            className="contact-page-title"
+            className="contact-page-title route-heading"
             initial={reduced ? false : { opacity: 0 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}

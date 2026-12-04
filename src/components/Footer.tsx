@@ -40,6 +40,7 @@ export default function Footer() {
             <Link to="/planes">Planes de entrenamiento</Link>
             <Link to="/clientes">Clientes</Link>
             <Link to="/retos">Retos</Link>
+            <Link to="/herramientas">Herramientas</Link>
             <Link to="/contacto">Contacto</Link>
             <Link to="/colaboraciones">Colaboraciones</Link>
           </div>

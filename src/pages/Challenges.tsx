@@ -6,7 +6,7 @@ export default function Challenges() {
   return (
     <>
       <Navigation />
-      <main id="main-content" className="challenges-page">
+      <main id="main-content" className="challenges-page route-page">
         <ChallengesSection standalone />
       </main>
       <Footer />

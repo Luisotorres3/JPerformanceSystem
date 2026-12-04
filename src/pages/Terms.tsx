@@ -5,10 +5,13 @@ import { CONTACT_INFO } from "@/constants/contact";
 
 export default function Terms() {
   return (
-    <div className="legal-v2">
+    <div className="legal-v2 route-page">
       <Navigation />
-      <main id="main-content" className="container mx-auto max-w-4xl px-5 pt-28 pb-16">
-        <h1>Condiciones del servicio</h1>
+      <main id="main-content" className="container mx-auto max-w-4xl px-5 pt-28 pb-16 route-main route-container legal-route-container">
+        <header className="route-heading">
+          <h1>Condiciones del servicio</h1>
+          <p>Alcance, contratación y condiciones de los planes de JPS.</p>
+        </header>
         <div className="prose max-w-none space-y-6 mt-6">
           <section>
             <h2>Información y contacto</h2>

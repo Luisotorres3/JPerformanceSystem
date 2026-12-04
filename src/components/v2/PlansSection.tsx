@@ -18,12 +18,12 @@ export default function PlansSection({ standalone = false }: { standalone?: bool
   return (
     <section
       id="planes"
-      className={`plans-section plans-compact section-space ${standalone ? "plans-standalone" : ""}`}
+      className={`plans-section plans-compact section-space ${standalone ? "plans-standalone route-main" : ""}`}
       aria-labelledby="plans-title"
     >
       <div className="v2-container">
         {standalone ? (
-          <header className="plans-catalog-header">
+          <header className="plans-catalog-header route-heading">
             <div>
               <h1 id="plans-title">Planes y packs</h1>
               <p>Tu entrenamiento. A tu medida.</p>

@@ -6,7 +6,7 @@ export default function TrainingPlans() {
   return (
     <>
       <Navigation />
-      <main id="main-content">
+      <main id="main-content" className="route-page">
         <PlansSection standalone />
         <FAQ />
       </main>

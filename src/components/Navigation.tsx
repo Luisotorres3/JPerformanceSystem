@@ -17,8 +17,9 @@ const links = [
   { to: "/planes", label: "Planes" },
   { to: "/clientes", label: "Clientes" },
   { to: "/retos", label: "Retos" },
+  { to: "/herramientas", label: "Herramientas" },
   { to: "/colaboraciones", label: "Colaboraciones" },
-  { to: "/contacto", label: "Contacto" },
+  { to: "/contacto", label: "Contacto", mobileOnly: true },
 ];
 export default function Navigation() {
   const [open, setOpen] = useState(false);
@@ -51,15 +52,20 @@ export default function Navigation() {
             </span>
           </Link>
           <div className="desktop-nav">
-            {links.map((link) => (
+            {links.filter((link) => !link.mobileOnly).map((link) => (
               <NavLink key={link.to} to={link.to} end={link.to === "/"}>
                 {link.label}
               </NavLink>
             ))}
           </div>
-          <Link className="nav-cta" to="/planes">
-            Empezar <ArrowUpRight size={17} />
-          </Link>
+          <div className="nav-actions" aria-label="Acciones rápidas">
+            <Link className="nav-cta nav-cta-primary" to="/planes">
+              Empieza ya <ArrowUpRight size={17} />
+            </Link>
+            <Link className="nav-cta nav-cta-secondary" to="/contacto">
+              Contacto <ArrowUpRight size={17} />
+            </Link>
+          </div>
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
               <button className="menu-trigger" aria-label="Abrir menú">
@@ -74,7 +80,7 @@ export default function Navigation() {
                 </span>
               </DialogTitle>
               <DialogDescription className="sr-only">
-                Navega por los planes, clientes, retos, colaboraciones y contacto de Juan Pasquau.
+                Navega por los planes, clientes, retos, herramientas, colaboraciones y contacto de Juan Pasquau.
               </DialogDescription>
               <div className="mobile-menu-links">
                 {links.map((link, i) => (
@@ -89,7 +95,7 @@ export default function Navigation() {
               </div>
               <DialogClose asChild>
                 <Link className="v2-button" to="/planes">
-                  Empieza tu cambio <ArrowUpRight size={20} />
+                  Empieza ya <ArrowUpRight size={20} />
                 </Link>
               </DialogClose>
               <div className="mobile-menu-socials" role="group" aria-label="Redes sociales de JPS">

@@ -19,6 +19,7 @@ const routes = [
   "/clientes",
   "/colaboraciones",
   "/contacto",
+  "/herramientas",
   "/checkout?plan=Running",
   "/privacidad",
   "/cookies",

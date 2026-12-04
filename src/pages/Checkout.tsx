@@ -131,32 +131,33 @@ const Checkout = () => {
     cookiesAccepted;
 
   return (
-    <div className="min-h-screen bg-background checkout-v2">
+    <div className="min-h-screen bg-background checkout-v2 route-page">
       <Navigation />
 
       <section
         id="main-content"
         role="main"
-        className="pt-20 sm:pt-24 md:pt-32 pb-8 sm:pb-12 md:pb-16"
+        className="pt-20 sm:pt-24 md:pt-32 pb-8 sm:pb-12 md:pb-16 route-main"
       >
-        <div className="container mx-auto px-3 sm:px-4">
+        <div className="container mx-auto px-3 sm:px-4 route-container">
           <motion.div
             initial={reduced ? false : { opacity: 0 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
-            <Link
-              to="/planes"
-              onClick={() => window.scrollTo(0, 0)}
-              className="inline-flex items-center text-primary hover:underline mb-4 sm:mb-6 text-sm sm:text-base"
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Volver a planes
-            </Link>
-
-            <div className="checkout-title">
-              <h1>Reserva tu entrevista</h1>
-              <p>Revisamos tu objetivo y resolvemos tus dudas antes del pago.</p>
+            <div className="checkout-title route-heading">
+              <div>
+                <h1>Reserva tu entrevista</h1>
+                <p>Revisamos tu objetivo y resolvemos tus dudas antes del pago.</p>
+              </div>
+              <Link
+                to="/planes"
+                onClick={() => window.scrollTo(0, 0)}
+                className="text-button"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                Volver a planes
+              </Link>
             </div>
             <div className="checkout-layout grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
               {/* Left Column - Plan Summary */}

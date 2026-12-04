@@ -24,6 +24,7 @@ const LegalNotice = lazy(() => import("./pages/LegalNotice"));
 const CookiesPolicy = lazy(() => import("./pages/CookiesPolicy"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Terms = lazy(() => import("./pages/Terms"));
+const Tools = lazy(() => import("./pages/Tools"));
 
 const queryClient = new QueryClient();
 
@@ -55,6 +56,7 @@ const App = () => (
               <Route path="/aviso-legal" element={<LegalNotice />} />
               <Route path="/cookies" element={<CookiesPolicy />} />
               <Route path="/condiciones" element={<Terms />} />
+              <Route path="/herramientas" element={<Tools />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

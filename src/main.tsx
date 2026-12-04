@@ -16,6 +16,8 @@ import "./styles/home-light.css";
 import "./styles/design-rhythm.css";
 import "./styles/plans-compact.css";
 import "./styles/collaborations.css";
+import "./styles/tools.css";
+import "./styles/route-layout.css";
 
 // Preserve previously shared hash-router links, including their query parameters.
 if (location.hash.startsWith("#/")) {

@@ -5,10 +5,13 @@ import { captchaSiteKey } from "@/constants/security";
 
 export default function CookiesPolicy() {
   return (
-    <div className="legal-v2">
+    <div className="legal-v2 route-page">
       <Navigation />
-      <main id="main-content" className="container mx-auto max-w-4xl px-5 pt-28 pb-16">
-        <h1>Política de cookies</h1>
+      <main id="main-content" className="container mx-auto max-w-4xl px-5 pt-28 pb-16 route-main route-container legal-route-container">
+        <header className="route-heading">
+          <h1>Política de cookies</h1>
+          <p>Qué tecnologías utiliza esta web y cómo puedes gestionarlas.</p>
+        </header>
         <div className="prose max-w-none space-y-6 mt-6">
           <section>
             <h2>Preferencias de este navegador</h2>

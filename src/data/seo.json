@@ -23,6 +23,10 @@
     "title": "Contacto | J Performance System",
     "description": "Cuéntame tu objetivo y encuentra tu plan de entrenamiento con Juan Pasquau. Contacto por formulario, teléfono o WhatsApp."
   },
+  "/herramientas": {
+    "title": "Herramientas | J Performance System",
+    "description": "Herramientas de fuerza, nutrición y running: calcula tu RM, calorías, ritmo, zonas de frecuencia cardíaca y marcas de carrera."
+  },
   "/checkout": {
     "title": "Reserva tu entrevista | J Performance System",
     "description": "Elige tu plan y reserva una entrevista con Juan Pasquau. Sin cobro al reservar."

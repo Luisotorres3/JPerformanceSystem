@@ -20,7 +20,7 @@ export const runningEvents: RunningEvent[] = [
   {
     id: "san-anton-jaen",
     name: "San Antón de Jaén",
-    date: null,
+    date: "2027-01-16",
     city: "Jaén",
     distance: "10 km",
     url: "https://jaenciudaddelatletismo.es/",
@@ -52,7 +52,7 @@ export const runningEvents: RunningEvent[] = [
   {
     id: "sevilla-media",
     name: "Media Maratón de Sevilla",
-    date: "2026-11-29",
+    date: "2026-12-13",
     city: "Sevilla",
     distance: "21,1 km",
     url: "https://www.mediomaratondesevilla.es/",
@@ -60,7 +60,7 @@ export const runningEvents: RunningEvent[] = [
   {
     id: "cordoba-media",
     name: "Media de Córdoba",
-    date: "2026-11-29",
+    date: "2026-12-13",
     city: "Córdoba",
     distance: "21,1 km",
     url: "https://mediamaratoncordoba.es/",

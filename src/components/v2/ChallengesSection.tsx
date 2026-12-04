@@ -15,10 +15,10 @@ export default function ChallengesSection({ standalone = false }: { standalone?:
     type === "fuerza" ? "retos-fuerza" : type === "eventos" ? "eventos" : "retos-correr";
   const Heading = standalone ? "h1" : "h2";
   return (
-    <section className="challenges-section section-space" aria-labelledby="challenges-title">
+    <section className={`challenges-section section-space ${standalone ? "route-main" : ""}`} aria-labelledby="challenges-title">
       <div className="v2-container">
         {standalone ? (
-          <header className="inner-page-title">
+          <header className="inner-page-title route-heading">
             <h1 id="challenges-title">Retos</h1>
             <p>Tu próxima distancia o tu próxima marca. Prepárala con JPS.</p>
           </header>

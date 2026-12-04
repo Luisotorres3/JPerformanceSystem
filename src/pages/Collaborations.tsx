@@ -13,9 +13,9 @@ export default function Collaborations() {
   return (
     <>
       <Navigation />
-      <main id="main-content" className="collaborations-page">
-        <section className="inner-page v2-container" aria-labelledby="collaborations-title">
-          <div className="inner-page-title collaboration-heading">
+      <main id="main-content" className="collaborations-page route-page">
+        <section className="inner-page v2-container route-main" aria-labelledby="collaborations-title">
+          <div className="inner-page-title collaboration-heading route-heading">
             <div>
               <h1 id="collaborations-title">Colaboraciones</h1>
               <p>Profesionales y marcas que suman a tu entrenamiento.</p>
