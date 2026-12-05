@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   ChevronDown,
@@ -16,14 +16,11 @@ type ToolId = "rm" | "calories" | "pace" | "zones" | "predictor";
 
 const tools: { id: ToolId; label: string; description: string; icon: typeof Dumbbell }[] = [
   { id: "rm", label: "Calculadora de RM", description: "Estima tu repetición máxima", icon: Dumbbell },
-  { id: "calories", label: "Calorías", description: "Orienta tu alimentación", icon: Salad },
   { id: "pace", label: "Ritmo", description: "Planifica tu carrera", icon: Timer },
-  { id: "zones", label: "Zonas FC", description: "Ajusta tu intensidad", icon: HeartPulse },
   { id: "predictor", label: "Marcas", description: "Proyecta otros tiempos", icon: Trophy },
+  { id: "calories", label: "Calorías", description: "Orienta tu alimentación", icon: Salad },
+  { id: "zones", label: "Zonas FC", description: "Ajusta tu intensidad", icon: HeartPulse },
 ];
-
-const clampNumber = (value: number, fallback: number) =>
-  Number.isFinite(value) ? value : fallback;
 
 const formatTime = (totalSeconds: number) => {
   const safeSeconds = Math.max(0, Math.round(totalSeconds));
@@ -54,6 +51,39 @@ function NumberField({
   step?: number;
   suffix?: string;
 }) {
+  const [draftValue, setDraftValue] = useState(String(value));
+
+  useEffect(() => {
+    setDraftValue(String(value));
+  }, [value]);
+
+  const handleChange = (rawValue: string) => {
+    if (rawValue === "") {
+      setDraftValue("");
+      return;
+    }
+
+    const normalizedValue = rawValue.replace(/^0+(?=\d)/, "");
+    setDraftValue(normalizedValue);
+    const parsedValue = Number(normalizedValue);
+    if (Number.isFinite(parsedValue) && parsedValue >= min && parsedValue <= max) {
+      onChange(parsedValue);
+    }
+  };
+
+  const handleBlur = () => {
+    const parsedValue = Number(draftValue);
+    if (draftValue === "" || !Number.isFinite(parsedValue) || parsedValue < min || parsedValue > max) {
+      setDraftValue("0");
+      onChange(0);
+      return;
+    }
+
+    const normalizedValue = String(parsedValue);
+    setDraftValue(normalizedValue);
+    onChange(parsedValue);
+  };
+
   return (
     <label className="tool-field" htmlFor={id}>
       <span>{label}</span>
@@ -64,8 +94,9 @@ function NumberField({
           min={min}
           max={max}
           step={step}
-          value={value}
-          onChange={(event) => onChange(clampNumber(event.currentTarget.valueAsNumber, min))}
+          value={draftValue}
+          onChange={(event) => handleChange(event.currentTarget.value)}
+          onBlur={handleBlur}
         />
         {suffix && <small>{suffix}</small>}
       </span>
@@ -89,7 +120,7 @@ function RmCalculator() {
           <Dumbbell aria-hidden="true" />
           <div>
             <h2>Calculadora de RM</h2>
-            <p>Introduce una serie exigente y estima tu repetición máxima.</p>
+            <p>Estima tu fuerza máxima en press de banca, sentadilla o peso muerto.</p>
           </div>
         </div>
         <div className="tool-fields two-columns">
@@ -97,7 +128,7 @@ function RmCalculator() {
           <NumberField id="rm-reps" label="Repeticiones" value={reps} onChange={setReps} min={1} max={15} />
         </div>
         <p className="tool-note">
-          Estimación mediante la fórmula de Epley. Para un resultado más fiable, utiliza una serie de entre 2 y 10 repeticiones.
+          Estimación mediante la fórmula de Epley, especialmente útil para press de banca, sentadilla y peso muerto. Utiliza una serie exigente de entre 2 y 10 repeticiones con buena técnica.
         </p>
       </div>
       <aside className="tool-result" aria-live="polite">
@@ -108,7 +139,7 @@ function RmCalculator() {
           {percentages.map((percentage) => (
             <div key={percentage}>
               <span>{percentage}%</span>
-              <b>{Math.round((oneRm * percentage) / 100 / 2.5) * 2.5} kg</b>
+              <b>{(Math.round((roundedRm * percentage) / 100 * 10) / 10).toLocaleString("es-ES")} kg</b>
             </div>
           ))}
         </div>
@@ -196,24 +227,50 @@ function CaloriesCalculator() {
   );
 }
 
-const distances = [
-  { label: "5K", value: 5 },
-  { label: "10K", value: 10 },
-  { label: "Media", value: 21.0975 },
-  { label: "Maratón", value: 42.195 },
-];
-
 function PaceCalculator() {
-  const [distance, setDistance] = useState(10);
+  const [calculation, setCalculation] = useState<"pace" | "time" | "distance">("pace");
+  const [distance, setDistance] = useState(8);
   const [hours, setHours] = useState(0);
   const [minutes, setMinutes] = useState(45);
   const [seconds, setSeconds] = useState(0);
-  const totalSeconds = Math.max(1, hours * 3600 + minutes * 60 + seconds);
-  const pace = totalSeconds / distance;
-  const speed = 3600 / pace;
-  const splitStep = distance <= 10 ? 1 : 5;
-  const splits = Array.from({ length: Math.floor(distance / splitStep) }, (_, index) => (index + 1) * splitStep);
-  if (splits.at(-1) !== distance) splits.push(distance);
+  const [paceMinutes, setPaceMinutes] = useState(5);
+  const [paceSeconds, setPaceSeconds] = useState(0);
+
+  const enteredDistance = Math.min(500, Math.max(0.1, distance));
+  const enteredTime = Math.max(0, hours * 3600 + minutes * 60 + seconds);
+  const enteredPace = Math.max(0, paceMinutes * 60 + paceSeconds);
+  const hasValidInputs = calculation === "time"
+    ? enteredPace > 0
+    : calculation === "distance"
+      ? enteredTime > 0 && enteredPace > 0
+      : enteredTime > 0;
+  const result = useMemo(() => {
+    if (!hasValidInputs) return null;
+    if (calculation === "time") {
+      return { distance: enteredDistance, time: enteredDistance * enteredPace, pace: enteredPace };
+    }
+    if (calculation === "distance") {
+      return { distance: enteredTime / enteredPace, time: enteredTime, pace: enteredPace };
+    }
+    return { distance: enteredDistance, time: enteredTime, pace: enteredTime / enteredDistance };
+  }, [calculation, enteredDistance, enteredPace, enteredTime, hasValidInputs]);
+
+  const speed = result ? 3600 / result.pace : 0;
+  const splits: number[] = [];
+  if (result) {
+    const splitStep = result.distance <= 10 ? 1 : 5;
+    splits.push(...Array.from(
+      { length: Math.min(100, Math.floor(result.distance / splitStep)) },
+      (_, index) => (index + 1) * splitStep,
+    ));
+    if (Math.abs((splits.at(-1) ?? 0) - result.distance) > 0.01) splits.push(result.distance);
+  }
+  const formattedDistance = result
+    ? result.distance.toLocaleString("es-ES", { maximumFractionDigits: 2 })
+    : "—";
+  const invalidMessage = calculation !== "time" && enteredTime === 0
+    ? "Introduce un tiempo mayor que 00:00:00 para calcular el resultado."
+    : "Introduce un ritmo mayor que 00:00 min/km para calcular el resultado.";
 
   return (
     <div className="calculator-layout">
@@ -222,36 +279,101 @@ function PaceCalculator() {
           <Timer aria-hidden="true" />
           <div>
             <h2>Ritmo de carrera</h2>
-            <p>Descubre el ritmo que necesitas para alcanzar tu tiempo objetivo.</p>
+            <p>Combina distancia, tiempo y ritmo para calcular la variable que te falta.</p>
           </div>
         </div>
-        <fieldset className="tool-choice distance-choice">
-          <legend>Distancia</legend>
+        <fieldset className="pace-result-selector">
+          <legend>Quiero ver como resultado</legend>
           <div>
-            {distances.map((item) => (
-              <button key={item.label} type="button" className={distance === item.value ? "active" : ""} aria-pressed={distance === item.value} onClick={() => setDistance(item.value)}>{item.label}</button>
-            ))}
+            <label>
+              <input type="radio" name="pace-result" checked={calculation === "distance"} onChange={() => setCalculation("distance")} />
+              <span>Distancia</span>
+            </label>
+            <label>
+              <input type="radio" name="pace-result" checked={calculation === "pace"} onChange={() => setCalculation("pace")} />
+              <span>Ritmo</span>
+            </label>
+            <label>
+              <input type="radio" name="pace-result" checked={calculation === "time"} onChange={() => setCalculation("time")} />
+              <span>Tiempo</span>
+            </label>
           </div>
         </fieldset>
-        <div className="time-fields">
-          <NumberField id="pace-hours" label="Horas" value={hours} onChange={setHours} min={0} max={12} />
-          <NumberField id="pace-minutes" label="Minutos" value={minutes} onChange={setMinutes} min={0} max={59} />
-          <NumberField id="pace-seconds" label="Segundos" value={seconds} onChange={setSeconds} min={0} max={59} />
+        <div className="pace-equation" aria-label="Calculadora de distancia, ritmo y tiempo">
+          <section className={`pace-variable ${calculation === "distance" ? "is-result" : ""}`}>
+            <header className="pace-variable-heading">
+              <span>Distancia</span>
+              <small>{calculation === "distance" ? "Resultado" : "Dato de entrada"}</small>
+            </header>
+            {calculation === "distance" ? (
+              <output aria-label="Distancia calculada">{formattedDistance}<small> km</small></output>
+            ) : (
+              <NumberField id="pace-distance" label="Kilómetros" value={distance} onChange={setDistance} min={0.1} max={500} step={0.1} suffix="km" />
+            )}
+          </section>
+
+          <div className="pace-equation-symbol" aria-hidden="true">×</div>
+
+          <section className={`pace-variable ${calculation === "pace" ? "is-result" : ""}`}>
+            <header className="pace-variable-heading">
+              <span>Ritmo</span>
+              <small>{calculation === "pace" ? "Resultado" : "Dato de entrada"}</small>
+            </header>
+            {calculation === "pace" ? (
+              <output aria-label="Ritmo calculado">{result ? formatTime(result.pace) : "—"}{result && <small> /km</small>}</output>
+            ) : (
+              <div className="pace-pair">
+                <NumberField id="pace-pace-minutes" label="Min" value={paceMinutes} onChange={setPaceMinutes} min={0} max={59} />
+                <NumberField id="pace-pace-seconds" label="Seg" value={paceSeconds} onChange={setPaceSeconds} min={0} max={59} />
+              </div>
+            )}
+          </section>
+
+          <div className="pace-equation-symbol" aria-hidden="true">=</div>
+
+          <section className={`pace-variable ${calculation === "time" ? "is-result" : ""}`}>
+            <header className="pace-variable-heading">
+              <span>Tiempo</span>
+              <small>{calculation === "time" ? "Resultado" : "Dato de entrada"}</small>
+            </header>
+            {calculation === "time" ? (
+              <output aria-label="Tiempo calculado">{result ? formatTime(result.time) : "—"}</output>
+            ) : (
+              <div className="time-fields">
+                <NumberField id="pace-hours" label="H" value={hours} onChange={setHours} min={0} max={48} />
+                <NumberField id="pace-minutes" label="Min" value={minutes} onChange={setMinutes} min={0} max={59} />
+                <NumberField id="pace-seconds" label="Seg" value={seconds} onChange={setSeconds} min={0} max={59} />
+              </div>
+            )}
+          </section>
         </div>
-        <p className="tool-note">Los cálculos de media maratón y maratón usan sus distancias oficiales: 21,0975 km y 42,195 km.</p>
+        <p className="tool-note">Elige arriba el resultado que quieres ver y modifica los otros dos datos. El cálculo se actualiza al instante.</p>
       </div>
-      <aside className="tool-result pace-result" aria-live="polite">
-        <span className="result-label">Ritmo medio necesario</span>
-        <strong>{formatTime(pace)}<small> /km</small></strong>
-        <div className="speed-line"><Gauge aria-hidden="true" /><span>{speed.toFixed(1).replace(".", ",")} km/h de velocidad media</span></div>
-        <div className="splits-list">
-          {splits.map((split) => (
-            <div key={split}>
-              <span>{split === distance ? "Meta" : `${split} km`}</span>
-              <b>{formatTime(pace * split)}</b>
+      <aside className={`tool-result pace-result ${calculation === "time" ? "time-result" : ""}`} aria-live="polite">
+        <span className="result-label">
+          {calculation === "pace" ? "Ritmo medio necesario" : calculation === "time" ? "Tiempo estimado" : "Distancia estimada"}
+        </span>
+        <strong>
+          {!result && "—"}
+          {result && calculation === "pace" && <>{formatTime(result.pace)}<small> /km</small></>}
+          {result && calculation === "time" && formatTime(result.time)}
+          {result && calculation === "distance" && <>{formattedDistance}<small> km</small></>}
+        </strong>
+        {result ? (
+          <>
+            <div className="speed-line"><Gauge aria-hidden="true" /><span>{speed.toFixed(1).replace(".", ",")} km/h de velocidad media</span></div>
+            <div className="splits-list">
+              {splits.map((split) => (
+                <div key={split}>
+                  <span>{Math.abs(split - result.distance) < 0.01 ? `Meta · ${formattedDistance} km` : `${split} km`}</span>
+                  <b>{formatTime(result.pace * split)}</b>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+          </>
+        ) : (
+          <p className="empty-result-message">{invalidMessage}</p>
+        )}
       </aside>
     </div>
   );
@@ -310,17 +432,21 @@ function HeartRateCalculator() {
 }
 
 function RacePredictor() {
-  const [knownDistance, setKnownDistance] = useState(10);
-  const [hours, setHours] = useState(0);
-  const [minutes, setMinutes] = useState(45);
+  const [knownDistance, setKnownDistance] = useState(12);
+  const [hours, setHours] = useState(1);
+  const [minutes, setMinutes] = useState(0);
   const [seconds, setSeconds] = useState(0);
-  const [targetDistance, setTargetDistance] = useState(21.0975);
-  const knownTime = Math.max(1, hours * 3600 + minutes * 60 + seconds);
-  const predictedTime = knownTime * Math.pow(targetDistance / knownDistance, 1.06);
-  const predictions = distances.map((item) => ({
-    ...item,
-    time: knownTime * Math.pow(item.value / knownDistance, 1.06),
-  }));
+  const [targetDistance, setTargetDistance] = useState(21);
+  const safeKnownDistance = Math.min(500, Math.max(0.1, knownDistance));
+  const safeTargetDistance = Math.min(500, Math.max(0.1, targetDistance));
+  const knownTime = Math.max(0, hours * 3600 + minutes * 60 + seconds);
+  const hasValidTime = knownTime > 0;
+  const predictedTime = hasValidTime
+    ? knownTime * Math.pow(safeTargetDistance / safeKnownDistance, 1.06)
+    : 0;
+  const knownPace = hasValidTime ? knownTime / safeKnownDistance : 0;
+  const predictedPace = hasValidTime ? predictedTime / safeTargetDistance : 0;
+  const formatDistance = (value: number) => value.toLocaleString("es-ES", { maximumFractionDigits: 2 });
 
   return (
     <div className="calculator-layout">
@@ -332,19 +458,9 @@ function RacePredictor() {
             <p>Proyecta un resultado orientativo a partir de una carrera reciente.</p>
           </div>
         </div>
-        <div className="tool-selects predictor-selects">
-          <label className="tool-field" htmlFor="predictor-known">
-            <span>Distancia realizada</span>
-            <select id="predictor-known" value={knownDistance} onChange={(event) => setKnownDistance(Number(event.target.value))}>
-              {distances.map((item) => <option key={item.label} value={item.value}>{item.label}</option>)}
-            </select>
-          </label>
-          <label className="tool-field" htmlFor="predictor-target">
-            <span>Distancia objetivo</span>
-            <select id="predictor-target" value={targetDistance} onChange={(event) => setTargetDistance(Number(event.target.value))}>
-              {distances.map((item) => <option key={item.label} value={item.value}>{item.label}</option>)}
-            </select>
-          </label>
+        <div className="tool-fields two-columns predictor-distances">
+          <NumberField id="predictor-known" label="Distancia realizada" value={knownDistance} onChange={setKnownDistance} min={0.1} max={500} step={0.1} suffix="km" />
+          <NumberField id="predictor-target" label="Distancia objetivo" value={targetDistance} onChange={setTargetDistance} min={0.1} max={500} step={0.1} suffix="km" />
         </div>
         <div className="time-fields predictor-time">
           <NumberField id="predictor-hours" label="Horas" value={hours} onChange={setHours} min={0} max={12} />
@@ -357,16 +473,20 @@ function RacePredictor() {
       </div>
       <aside className="tool-result" aria-live="polite">
         <span className="result-label">Tiempo objetivo estimado</span>
-        <strong>{formatTime(predictedTime)}</strong>
-        <p>Ritmo aproximado: {formatTime(predictedTime / targetDistance)} por kilómetro.</p>
-        <div className="result-list">
-          {predictions.map((prediction) => (
-            <div key={prediction.label}>
-              <span>{prediction.label}</span>
-              <b>{formatTime(prediction.time)}</b>
+        <strong>{hasValidTime ? formatTime(predictedTime) : "—"}</strong>
+        {hasValidTime ? (
+          <>
+            <p>Ritmo aproximado: {formatTime(predictedPace)} por kilómetro.</p>
+            <div className="result-list">
+              <div><span>Marca de referencia</span><b>{formatDistance(safeKnownDistance)} km · {formatTime(knownTime)}</b></div>
+              <div><span>Ritmo de referencia</span><b>{formatTime(knownPace)} /km</b></div>
+              <div><span>Distancia objetivo</span><b>{formatDistance(safeTargetDistance)} km</b></div>
+              <div><span>Ritmo proyectado</span><b>{formatTime(predictedPace)} /km</b></div>
             </div>
-          ))}
-        </div>
+          </>
+        ) : (
+          <p className="empty-result-message">Introduce un tiempo mayor que 00:00:00 para proyectar tu marca.</p>
+        )}
       </aside>
     </div>
   );
